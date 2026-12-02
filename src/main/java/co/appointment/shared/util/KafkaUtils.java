@@ -34,6 +34,9 @@ public class KafkaUtils {
                         .eventId(UUID.randomUUID())
                         .event(event)
                         .errorMessage(exception.getMessage())
+                        .sourceTopic(record.topic())
+                        .partition(record.partition())
+                        .offset(record.offset())
                         .build())
                 .build();
         kafkaProducerService.publish(dltTopic, domainEventMessage, headersToMap(record));
