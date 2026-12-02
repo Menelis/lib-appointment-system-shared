@@ -28,6 +28,7 @@ public class KafkaUtils {
             final String eventType,
             final Exception exception,
             final ConsumerRecord<String, byte[]> record) {
+
         DomainEventMessage<ErrorEvent> domainEventMessage = DomainEventMessage.<ErrorEvent>builder()
                 .eventType(eventType)
                 .event(ErrorEvent.builder()
@@ -39,6 +40,7 @@ public class KafkaUtils {
                         .offset(record.offset())
                         .build())
                 .build();
+
         kafkaProducerService.publish(dltTopic, domainEventMessage, headersToMap(record));
     }
 }
