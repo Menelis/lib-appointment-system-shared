@@ -118,8 +118,8 @@ add_realm_roles_mapper() {
   fi
 }
 
-add_realm_roles_mapper "${FRONTEND_CLIENT}"
-add_realm_roles_mapper "${BACKEND_CLIENT}"
+#add_realm_roles_mapper "${FRONTEND_CLIENT}"
+#add_realm_roles_mapper "${BACKEND_CLIENT}"
 
 # 4. Create Realm Roles
 for ROLE in ADMINISTATOR CUSTOMER TELLER; do
@@ -148,6 +148,34 @@ if ! $KCADM get users -r "${REALM}" -q username="${TEST_USER}" | grep -q "\"user
   $KCADM add-roles -r "${REALM}" \
     --uusername "${TEST_USER}" \
     --rolename CUSTOMER
+fi
+
+# 6. Create Service User for service-to-service Admin REST API calls (grant_type=password)
+SERVICE_USER="appointment-service-user"
+SERVICE_USER_PASSWORD="${KEYCLOAK_SERVICE_USER_PASSWORD:-service-password}"
+
+if ! $KCADM get users -r "${REALM}" -q username="${SERVICE_USER}" | grep -q "\"username\" : \"${SERVICE_USER}\""; then
+  echo "Creating service user '${SERVICE_USER}'..."
+  $KCADM create users -r "${REALM}" \
+    -s username="${SERVICE_USER}" \
+    -s email="service@appointment.local" \
+    -s firstName="Appointment" \
+    -s lastName="Service" \
+    -s enabled=true \
+    -s emailVerified=true
+
+  $KCADM set-password -r "${REALM}" \
+    --username "${SERVICE_USER}" \
+    --new-password "${SERVICE_USER_PASSWORD}"
+
+  # Grant 'view-users' role from 'realm-management' so this user can query Keycloak Admin API
+  echo "Assigning 'view-users' role to '${SERVICE_USER}'..."
+  $KCADM add-roles -r "${REALM}" \
+    --uusername "${SERVICE_USER}" \
+    --cclientid realm-management \
+    --rolename view-users
+else
+  echo "Service user '${SERVICE_USER}' already exists."
 fi
 
 echo "Keycloak initialization complete for realm '${REALM}'!"
