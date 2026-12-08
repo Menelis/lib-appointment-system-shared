@@ -19,7 +19,11 @@ else
   $KCADM create realms \
     -s realm="${REALM}" \
     -s enabled=true \
-    -s displayName="Appointment System DEV realm"
+    -s displayName="Appointment System DEV realm" \
+    -s accessTokenLifespan=7200 \
+    -s accessTokenLifespanForImplicitFlow=7200 \
+    -s ssoSessionIdleTimeout=7200 \
+    -s ssoSessionMaxLifespan=36000
 fi
 
 # 2. Create Backend / Service Client (Confidential - e.g., Spring Boot / Microservices)
@@ -119,7 +123,7 @@ add_realm_roles_mapper() {
 }
 
 #add_realm_roles_mapper "${FRONTEND_CLIENT}"
-#add_realm_roles_mapper "${BACKEND_CLIENT}"
+add_realm_roles_mapper "${BACKEND_CLIENT}"
 
 # 4. Create Realm Roles
 for ROLE in ADMINISTATOR CUSTOMER TELLER; do
@@ -168,12 +172,13 @@ if ! $KCADM get users -r "${REALM}" -q username="${SERVICE_USER}" | grep -q "\"u
     --username "${SERVICE_USER}" \
     --new-password "${SERVICE_USER_PASSWORD}"
 
-  # Grant 'view-users' role from 'realm-management' so this user can query Keycloak Admin API
-  echo "Assigning 'view-users' role to '${SERVICE_USER}'..."
+  # Always ensure 'view-users' and 'query-users' roles from 'realm-management' are assigned
+  echo "Ensuring 'view-users' and 'query-users' roles are assigned to '${SERVICE_USER}'..."
   $KCADM add-roles -r "${REALM}" \
     --uusername "${SERVICE_USER}" \
     --cclientid realm-management \
-    --rolename view-users
+    --rolename view-users \
+    --rolename query-users
 else
   echo "Service user '${SERVICE_USER}' already exists."
 fi
