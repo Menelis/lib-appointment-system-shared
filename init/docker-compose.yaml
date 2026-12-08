@@ -19,8 +19,8 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:-password}
       KC_HEALTH_ENABLED: "true"
-      #KC_HOSTNAME: http://localhost:9090
-      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME: http://localhost:9090
+      #KC_HOSTNAME_STRICT: "false"
       #KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       # Enable fine-grained logging for Admin REST API and HTTP traffic
       KC_LOG_LEVEL: "INFO,org.keycloak.services.resources.admin:TRACE,io.quarkus.http.access-log:INFO"
@@ -32,8 +32,8 @@ services:
     command:
       - start
       - --http-enabled=true
-      - --hostname-strict=false
-      - --proxy-headers=xforwarded
+      #- --hostname-strict=false
+      #- --proxy-headers=xforwarded
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '200 OK' <&3"]
       interval: 10s
