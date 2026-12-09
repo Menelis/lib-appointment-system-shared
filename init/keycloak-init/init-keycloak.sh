@@ -182,4 +182,20 @@ fi
     --cclientid realm-management \
     --rolename view-users
 
+# 7. Admin API audience check(KC 26.8.2+): give clients the kc-admin-api scope
+add_admin_api_scope() {
+  local TARGET_CLIENT_ID="$1"
+  local CID SID
+  CID=$($KCADM get clients -r "${REALM}" -q clientId="${TARGET_CLIENT_ID}" --fields id --format csv --noquotes)
+  SID=$($KCADM get client-scopes -r "${REALM}" --fields id,name --format csv --noquotes | grep ',kc-admin-api$' | cut -d, -f1)
+
+  if [ -z "${CID}" ] || [ -z "${SID}" ]; then
+    echo "Error: client or kc-admin-api scope not found"; return 1
+  fi
+  echo "Assigning kc-admin-api to `${TARGET_CLIENT_ID}`..."
+  $KCADM update "clients/${CID}/default-client-scopes/${SID}" -r "${REALM}" -n
+}
+
+add_admin_api_scope "${BACKEND_CLIENT}"
+
 echo "Keycloak initialization complete for realm '${REALM}'!"
