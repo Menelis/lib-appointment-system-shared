@@ -177,8 +177,7 @@ if ! $KCADM get users -r "${REALM}" -q username="${SERVICE_USER}" | grep -q "\"u
   $KCADM add-roles -r "${REALM}" \
     --uusername "${SERVICE_USER}" \
     --cclientid realm-management \
-    --rolename view-users \
-    --rolename query-users
+    --rolename view-users
 else
   echo "Service user '${SERVICE_USER}' already exists."
 fi

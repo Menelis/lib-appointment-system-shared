@@ -32,15 +32,14 @@ services:
     command:
       - start
       - --http-enabled=true
-      #- --hostname-strict=false
-      #- --proxy-headers=xforwarded
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '200 OK' <&3"]
       interval: 10s
       timeout: 5s
       retries: 15
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     networks:
       - appointment-net
 
@@ -181,7 +180,6 @@ services:
 volumes:
   postgres_data:
   kafka_data:
-  keycloak_data:
 
 networks:
   appointment-net:
