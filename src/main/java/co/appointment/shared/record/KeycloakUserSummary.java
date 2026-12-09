@@ -1,8 +1,8 @@
 package co.appointment.shared.record;
 
-import java.util.List;
-import java.util.Map;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record KeycloakUserSummary(
         String id,
         String username,
@@ -10,4 +10,4 @@ public record KeycloakUserSummary(
         String lastName,
         String email,
         boolean enabled,
-        Map<String, List<String>> attributes) {}
+        boolean emailVerified) {}

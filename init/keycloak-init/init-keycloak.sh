@@ -133,21 +133,21 @@ for ROLE in ADMINISTATOR CUSTOMER TELLER; do
   fi
 done
 
-# 5. Create a default test user (username: testuser / password: password)
-TEST_USER="testuser"
+# 5. Create a default test user (username: test.customer / password: TestCustomer123)
+TEST_USER="test.customer"
 if ! $KCADM get users -r "${REALM}" -q username="${TEST_USER}" | grep -q "\"username\" : \"${TEST_USER}\""; then
   echo "Creating test user '${TEST_USER}'..."
   $KCADM create users -r "${REALM}" \
     -s username="${TEST_USER}" \
-    -s email="testuser@appointment.local" \
-    -s firstName="Test" \
-    -s lastName="User" \
+    -s email="sarah.jenkins@test.appointment.co" \
+    -s firstName="Sarah" \
+    -s lastName="Jenkins" \
     -s enabled=true \
     -s emailVerified=true
 
   $KCADM set-password -r "${REALM}" \
     --username "${TEST_USER}" \
-    --new-password "password"
+    --new-password "TestCustomer123"
 
   $KCADM add-roles -r "${REALM}" \
     --uusername "${TEST_USER}" \
@@ -155,16 +155,16 @@ if ! $KCADM get users -r "${REALM}" -q username="${TEST_USER}" | grep -q "\"user
 fi
 
 # 6. Create Service User for service-to-service Admin REST API calls (grant_type=password)
-SERVICE_USER="appointment-service-user"
-SERVICE_USER_PASSWORD="${KEYCLOAK_SERVICE_USER_PASSWORD:-service-password}"
+SERVICE_USER="service-account-appointment-service"
+SERVICE_USER_PASSWORD="${KEYCLOAK_SERVICE_USER_PASSWORD:-ServiceAdmin123}"
 
 if ! $KCADM get users -r "${REALM}" -q username="${SERVICE_USER}" | grep -q "\"username\" : \"${SERVICE_USER}\""; then
   echo "Creating service user '${SERVICE_USER}'..."
   $KCADM create users -r "${REALM}" \
     -s username="${SERVICE_USER}" \
-    -s email="service@appointment.local" \
+    -s email="svc-appointment@test.appointment.co" \
     -s firstName="Appointment" \
-    -s lastName="Service" \
+    -s lastName="Service Account" \
     -s enabled=true \
     -s emailVerified=true
 
