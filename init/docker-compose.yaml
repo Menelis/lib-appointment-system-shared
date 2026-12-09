@@ -3,7 +3,7 @@ name: appointment-system
 services:
   keycloak:
     container_name: appointment_idP
-    image: quay.io/keycloak/keycloak:26.8
+    image: quay.io/keycloak/keycloak:26.8.2
     restart: unless-stopped
     ports:
       - 9090:8080
@@ -20,7 +20,7 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:-password}
       KC_HEALTH_ENABLED: "true"
       KC_HOSTNAME: http://localhost:9090
-      KC_LOG_LEVEL: "INFO,org.keycloak.services.resources.admin:TRACE,io.quarkus.http.access-log:INFO"
+      KC_LOG_LEVEL: "INFO,org.keycloak.services.managers.AuthenticationManager:DEBUG,org.keycloak.resources.admin:TRACE"
       KC_HTTP_ACCESS_LOG_ENABLED: "true"
     command:
       - start
