@@ -24,9 +24,7 @@ services:
       #KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       # Enable fine-grained logging for Admin REST API and HTTP traffic
       KC_LOG_LEVEL: "INFO,org.keycloak.services.resources.admin:TRACE,io.quarkus.http.access-log:INFO"
-      # Enable Quarkus HTTP access logs (logs HTTP method, path, status code, and duration)
-      QUARKUS_HTTP_ACCESS_LOG_ENABLED: "true"
-      QUARKUS_HTTP_ACCESS_LOG_PATTERN: "%h %t \"%r\" %s %b (%Dms)"
+      KC_HTTP_ACCESS_LOG_ENABLED: "true"
     volumes:
       - keycloak_data:/opt/keycloak/data
     command:
