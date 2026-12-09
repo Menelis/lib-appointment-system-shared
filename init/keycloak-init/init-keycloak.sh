@@ -171,15 +171,15 @@ if ! $KCADM get users -r "${REALM}" -q username="${SERVICE_USER}" | grep -q "\"u
   $KCADM set-password -r "${REALM}" \
     --username "${SERVICE_USER}" \
     --new-password "${SERVICE_USER_PASSWORD}"
+else
+  echo "Service user '${SERVICE_USER}' already exists."
+fi
 
-  # Always ensure 'view-users' and 'query-users' roles from 'realm-management' are assigned
+# Always ensure 'view-users' and 'query-users' roles from 'realm-management' are assigned
   echo "Ensuring 'view-users' and 'query-users' roles are assigned to '${SERVICE_USER}'..."
   $KCADM add-roles -r "${REALM}" \
     --uusername "${SERVICE_USER}" \
     --cclientid realm-management \
     --rolename view-users
-else
-  echo "Service user '${SERVICE_USER}' already exists."
-fi
 
 echo "Keycloak initialization complete for realm '${REALM}'!"

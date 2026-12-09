@@ -9,7 +9,7 @@ services:
       - 9090:8080
     environment:
       # DB Details
-      KC_DB: postgres
+      KC_DB: keycloak
       KC_DB_URL_HOST: postgres
       KC_DB_URL_PORT: 5432
       KC_DB_URL_DATABASE: keycloak
@@ -20,13 +20,8 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:-password}
       KC_HEALTH_ENABLED: "true"
       KC_HOSTNAME: http://localhost:9090
-      #KC_HOSTNAME_STRICT: "false"
-      #KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
-      # Enable fine-grained logging for Admin REST API and HTTP traffic
       KC_LOG_LEVEL: "INFO,org.keycloak.services.resources.admin:TRACE,io.quarkus.http.access-log:INFO"
       KC_HTTP_ACCESS_LOG_ENABLED: "true"
-    volumes:
-      - keycloak_data:/opt/keycloak/data
     command:
       - start
       - --http-enabled=true
