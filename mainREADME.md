@@ -152,6 +152,4 @@ Before starting all services, these are the global environment variables require
     * `mvn spring-boot:run`
   * [gateway](https://github.com/Menelis/appointment_system-gateway)
     * `mvn spring-boot:run`
-  * [ui](https://github.com/Menelis/appointment_system-ui)
-    * `ng serve`
 
