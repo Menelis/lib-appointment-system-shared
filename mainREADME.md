@@ -82,7 +82,21 @@ The system uses a **microservices architecture** with database-per-service isola
         -d "client_id=appointment-system-dev" \
         -d "grant_type=password" \
         -d "username=john.doe@appointment.local" \
-        -d "password=vK9#mP2$xL7@qR4!"```
+        -d "password=vK9#mP2$xL7@qR4!"
+      ```
+      * Example Response(``200 OK``)
+      ```json
+      {
+        "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6IC...",
+        "expires_in": 7200,
+        "refresh_expires_in": 7200,
+        "refresh_token": "eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6IC...",
+        "token_type": "Bearer",
+        "not-before-policy": 0,
+        "session_state": "8f2a9c41-4c7d-4e9b-9a12-1c8b3f4e5d6a",
+        "scope": "profile email"
+      }
+      ```
 * **Branch Service** ([README](https://github.com/Menelis/appointment_system-branch-service/blob/main/README.md))
     * Manages branch details and availability. Only admins can create or update branches.
 * **Appointment Service** ([README](https://github.com/Menelis/appointment_system-appointment-service/blob/main/README.md))
