@@ -20,6 +20,9 @@ else
     -s realm="${REALM}" \
     -s enabled=true \
     -s displayName="Appointment System DEV realm" \
+    -s registrationEmailAsUsername=true \
+    -s loginWithEmailAllowed=true \
+    -s duplicateEmailsAllowed=false \
     -s accessTokenLifespan=7200 \
     -s accessTokenLifespanForImplicitFlow=7200 \
     -s ssoSessionIdleTimeout=7200 \
@@ -134,12 +137,12 @@ for ROLE in ADMINISTATOR CUSTOMER TELLER; do
 done
 
 # 5. Create a default test user (username: test.customer / password: TestCustomer123)
-TEST_USER="test.customer"
+#TEST_USER="test.customer"
+TEST_USER="sarah.jenkins@test.appointment.co"
 if ! $KCADM get users -r "${REALM}" -q username="${TEST_USER}" | grep -q "\"username\" : \"${TEST_USER}\""; then
   echo "Creating test user '${TEST_USER}'..."
   $KCADM create users -r "${REALM}" \
-    -s username="${TEST_USER}" \
-    -s email="sarah.jenkins@test.appointment.co" \
+    -s email="${TEST_USER}" \
     -s firstName="Sarah" \
     -s lastName="Jenkins" \
     -s enabled=true \
@@ -154,15 +157,29 @@ if ! $KCADM get users -r "${REALM}" -q username="${TEST_USER}" | grep -q "\"user
     --rolename CUSTOMER
 fi
 
-# 6. Create Service User for service-to-service Admin REST API calls (grant_type=password)
-SERVICE_USER="service-account-appointment-service"
+# 6. Create Dedicated Confidential Client for Keycloak Admin API Calls
+ADMIN_CLIENT="appointment-admin-cli"
+if ! $KCADM get clients -r "${REALM}" -q clientId="${ADMIN_CLIENT}" | grep -q "\"clientId\" : \"${ADMIN_CLIENT}\""; then
+  echo "Creating public admin client '${ADMIN_CLIENT}'..."
+  $KCADM create clients -r "${REALM}" \
+    -s clientId="${ADMIN_CLIENT}" \
+    -s enabled=true \
+    -s protocol=openid-connect \
+    -s publicClient=true \
+    -s standardFlowEnabled=false \
+    -s directAccessGrantsEnabled=true
+else
+  echo "Client '${ADMIN_CLIENT}' already exists."
+fi
+
+# 6. Create Service User (must use email as username because registrationEmailAsUsername=true)
+SERVICE_USER="svc-appointment@test.appointment.co"
 SERVICE_USER_PASSWORD="${KEYCLOAK_SERVICE_USER_PASSWORD:-ServiceAdmin123}"
 
 if ! $KCADM get users -r "${REALM}" -q username="${SERVICE_USER}" | grep -q "\"username\" : \"${SERVICE_USER}\""; then
   echo "Creating service user '${SERVICE_USER}'..."
   $KCADM create users -r "${REALM}" \
-    -s username="${SERVICE_USER}" \
-    -s email="svc-appointment@test.appointment.co" \
+    -s email="${SERVICE_USER}" \
     -s firstName="Appointment" \
     -s lastName="Service Account" \
     -s enabled=true \
@@ -175,12 +192,15 @@ else
   echo "Service user '${SERVICE_USER}' already exists."
 fi
 
-# Always ensure 'view-users' and 'query-users' roles from 'realm-management' are assigned
-  echo "Ensuring 'view-users' and 'query-users' roles are assigned to '${SERVICE_USER}'..."
+# Always ensure 'view-users' and 'manage-users' roles from 'realm-management' are assigned
+  echo "Ensuring 'view-users(includes query-users)','manage-users' roles are assigned to '${SERVICE_USER}'..."
   $KCADM add-roles -r "${REALM}" \
     --uusername "${SERVICE_USER}" \
     --cclientid realm-management \
-    --rolename view-users
+    --rolename view-users \
+    --rolename manage-users \
+    --rolename view-realm \
+    --rolename query-realms
 
 # 7. Admin API audience check(KC 26.8.2+): give clients the kc-admin-api scope
 add_admin_api_scope() {
@@ -192,10 +212,10 @@ add_admin_api_scope() {
   if [ -z "${CID}" ] || [ -z "${SID}" ]; then
     echo "Error: client or kc-admin-api scope not found"; return 1
   fi
-  echo "Assigning kc-admin-api to `${TARGET_CLIENT_ID}`..."
+  echo "Assigning kc-admin-api to '${TARGET_CLIENT_ID}'..."
   $KCADM update "clients/${CID}/default-client-scopes/${SID}" -r "${REALM}" -n
 }
 
-add_admin_api_scope "${BACKEND_CLIENT}"
+add_admin_api_scope "${ADMIN_CLIENT}"
 
 echo "Keycloak initialization complete for realm '${REALM}'!"
