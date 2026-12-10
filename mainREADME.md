@@ -111,7 +111,6 @@ Internal synchronous communication uses [gRPC](https://grpc.io/) over HTTP/2 wit
 
 ### Gateway & Frontend
 * **API Gateway** ([README](https://github.com/Menelis/appointment_system-gateway/blob/main/README.md)) — Single entry point that routes client requests to the appropriate backend microservices.
-* **Frontend UI** ([README](https://github.com/Menelis/appointment_system-ui/blob/main/README.md)) — Web interface allowing customers to register, log in, book appointments, and confirm that a booking has been created successfully. Authenticates against the Auth Service and communicates with backend services via the API Gateway.
 ---
 Before starting all services, these are the global environment variables required to be set instead of setting in each service:
 
@@ -130,10 +129,12 @@ Before starting all services, these are the global environment variables require
     * `SET SPRING_PROFILES_ACTIVE=default`
     * `SET SPRING_CLOUD_CONFIG_LABEL=dev`
     * `SET VAULT_TOKEN=root-dev-token`
+    * `SET VAULT_URI=http://localhost:8200/`
   * Linux
     * `export SPRING_PROFILES_ACTIVE=default`
     * `export SPRING_CLOUD_CONFIG_LABEL=dev`
     * `export VAULT_TOKEN=root-dev-token`
+    * `export VAULT_URI=http://localhost:8200`
 * Services in order(once docker containers are up and healthy)
   * [lib-java-code-format](https://github.com/Menelis/lib-java-code-format)
     * `mvn clean install`
@@ -153,9 +154,4 @@ Before starting all services, these are the global environment variables require
     * `mvn spring-boot:run`
   * [ui](https://github.com/Menelis/appointment_system-ui)
     * `ng serve`
-## Architecture Diagram
-![Appointment System](https://github.com/Menelis/appointment_system-auth-server/blob/main/diagram_v1.png)
-
-## UI Preview
-![Register and schedule an appointment](https://github.com/Menelis/appointment_system-auth-server/blob/main/Appointment%20-%20UI%20user2%20-%20v2.gif)
 
