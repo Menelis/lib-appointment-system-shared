@@ -46,24 +46,6 @@ else
   echo "Client '${BACKEND_CLIENT}' already exists."
 fi
 
-# 3. Create Frontend / SPA Client (Public - e.g., React/Angular/Next.js)
-FRONTEND_CLIENT="appointment-frontend"
-if ! $KCADM get clients -r "${REALM}" -q clientId="${FRONTEND_CLIENT}" | grep -q "\"clientId\" : \"${FRONTEND_CLIENT}\""; then
-  echo "Creating public client '${FRONTEND_CLIENT}'..."
-  $KCADM create clients -r "${REALM}" \
-    -s clientId="${FRONTEND_CLIENT}" \
-    -s enabled=true \
-    -s protocol=openid-connect \
-    -s publicClient=true \
-    -s standardFlowEnabled=true \
-    -s directAccessGrantsEnabled=true \
-    -s 'redirectUris=["http://localhost:3000/*","http://localhost:8080/*"]' \
-    -s 'webOrigins=["http://localhost:3000","http://localhost:8080"]' \
-    -s 'attributes={"pkce.code.challenge.method":"S256"}'
-else
-  echo "Client '${FRONTEND_CLIENT}' already exists."
-fi
-
 # 3.5 Add Audience Mapper so tokens include BACKEND_CLIENT in 'aud'
 add_audience_mapper() {
   local TARGET_CLIENT_ID="$1"
@@ -92,7 +74,6 @@ add_audience_mapper() {
   fi
 }
 
-add_audience_mapper "${FRONTEND_CLIENT}" "${BACKEND_CLIENT}"
 add_audience_mapper "${BACKEND_CLIENT}" "${BACKEND_CLIENT}"
 
 # 3.6 Add Flat Realm Roles Mapper so tokens include top-level "roles": [...]
@@ -125,7 +106,6 @@ add_realm_roles_mapper() {
   fi
 }
 
-#add_realm_roles_mapper "${FRONTEND_CLIENT}"
 add_realm_roles_mapper "${BACKEND_CLIENT}"
 
 # 4. Create Realm Roles
@@ -137,7 +117,6 @@ for ROLE in ADMINISTATOR CUSTOMER TELLER; do
 done
 
 # 5. Create a default test user (username: test.customer / password: TestCustomer123)
-#TEST_USER="test.customer"
 TEST_USER="sarah.jenkins@test.appointment.co"
 if ! $KCADM get users -r "${REALM}" -q username="${TEST_USER}" | grep -q "\"username\" : \"${TEST_USER}\""; then
   echo "Creating test user '${TEST_USER}'..."
@@ -158,7 +137,7 @@ if ! $KCADM get users -r "${REALM}" -q username="${TEST_USER}" | grep -q "\"user
 fi
 
 # 6. Create Dedicated Confidential Client for Keycloak Admin API Calls
-ADMIN_CLIENT="appointment-admin-cli"
+ADMIN_CLIENT="appointment-admin-dev"
 if ! $KCADM get clients -r "${REALM}" -q clientId="${ADMIN_CLIENT}" | grep -q "\"clientId\" : \"${ADMIN_CLIENT}\""; then
   echo "Creating public admin client '${ADMIN_CLIENT}'..."
   $KCADM create clients -r "${REALM}" \
