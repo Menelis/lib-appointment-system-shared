@@ -129,7 +129,7 @@ Before starting all services, these are the global environment variables require
     * `SET SPRING_PROFILES_ACTIVE=default`
     * `SET SPRING_CLOUD_CONFIG_LABEL=dev`
     * `SET VAULT_TOKEN=root-dev-token`
-    * `SET VAULT_URI=http://localhost:8200/`
+    * `SET VAULT_URI=http://localhost:8200`
   * Linux
     * `export SPRING_PROFILES_ACTIVE=default`
     * `export SPRING_CLOUD_CONFIG_LABEL=dev`
