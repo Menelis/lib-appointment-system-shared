@@ -116,7 +116,7 @@ for ROLE in ADMINISTATOR CUSTOMER TELLER; do
   fi
 done
 
-# 5. Create a default test user (username: test.customer / password: TestCustomer123)
+# 5. Create a default test user (username: sarah.jenkins@test.appointment.co / password: TestCustomer123)
 TEST_USER="sarah.jenkins@test.appointment.co"
 if ! $KCADM get users -r "${REALM}" -q username="${TEST_USER}" | grep -q "\"username\" : \"${TEST_USER}\""; then
   echo "Creating test user '${TEST_USER}'..."
