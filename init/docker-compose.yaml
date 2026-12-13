@@ -3,24 +3,36 @@ name: appointment-system
 services:
   keycloak:
     container_name: appointment_idP
-    image: quay.io/keycloak/keycloak:26.8
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
     ports:
       - 9090:8080
     environment:
+      # DB Details
+      KC_DB: postgres
+      KC_DB_URL_HOST: postgres
+      KC_DB_URL_PORT: 5432
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER:-postgres}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:-password}
       KC_HEALTH_ENABLED: "true"
       KC_HOSTNAME: http://localhost:9090
-      KC_HOSTNAME_STRICT: "false"
-    volumes:
-      - keycloak_data:/opt/keycloak/data
+      KC_LOG_LEVEL: "INFO,org.keycloak.services.managers.AuthenticationManager:DEBUG,org.keycloak.resources.admin:TRACE"
+      KC_HTTP_ACCESS_LOG_ENABLED: "true"
     command:
-      - "start-dev"
+      - start
+      - --http-enabled=true
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '200 OK' <&3"]
       interval: 10s
       timeout: 5s
       retries: 15
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - appointment-net
 
@@ -161,7 +173,6 @@ services:
 volumes:
   postgres_data:
   kafka_data:
-  keycloak_data:
 
 networks:
   appointment-net:

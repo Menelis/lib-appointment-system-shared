@@ -1,7 +1,10 @@
 package co.appointment.shared.util;
 
+import co.appointment.shared.record.KeycloakUserSummary;
+import co.appointment.shared.record.UserSummary;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -64,5 +67,15 @@ public class SharedObjectUtils {
             return stringValue;
         }
         return "";
+    }
+
+    public static UserSummary mapFromKeyCloakUserInfo(final KeycloakUserSummary keycloakUserSummary) {
+        if (keycloakUserSummary == null) {
+            return null;
+        }
+        return new UserSummary(
+                UUID.fromString(keycloakUserSummary.id()),
+                "%s %s".formatted(keycloakUserSummary.firstName(), keycloakUserSummary.lastName()),
+                keycloakUserSummary.email());
     }
 }

@@ -63,10 +63,40 @@ Start the Config Server before booting the business microservices so they can fe
 The system uses a **microservices architecture** with database-per-service isolation, allowing independent scaling, faster development cycles, and isolated deployments.
 
 ### Core Microservices
+
 * **Keycloak Identity Provider (appointment_idP)**
-  * Runs Keycloak 26.8 in Docker (http://localhost:9090, admin credentials: admin / password) and is automatically provisioned on startup by keycloak-init (./keycloak-init/init-keycloak.sh).
-  * Configures the DEV realm (Appointment System DEV realm), OIDC clients (appointment-system-dev for backend services and appointment-frontend with PKCE S256 for the SPA), realm roles (ADMINISTATOR, CUSTOMER, TELLER), and a default test user (testuser / password with the CUSTOMER role).
-  * Applies custom OIDC protocol mappers so issued JWTs include appointment-system-dev in the audience (aud) claim and flatten realm roles into a top-level roles claim.
+  * Runs Keycloak 26.8 in Docker (`http://localhost:9090`, admin credentials: `admin` / `password`) and is automatically provisioned on startup by `keycloak-init` (`./keycloak-init/init-keycloak.sh`). **Note: The default admin credentials (`admin` / `password`) are not recommended for production and are strictly intended for local development and testing.**
+  * Configures the `DEV` realm (`Appointment System DEV realm`), OIDC clients (`appointment-system-dev` for backend services, realm roles (`ADMINISTATOR`, `CUSTOMER`, `TELLER`), and a default test user (`sarah.jenkins@test.appointment.co` / `TestCustomer123` with the `CUSTOMER` role).
+  * Applies custom OIDC protocol mappers so issued JWTs include `appointment-system-dev` in the audience (`aud`) claim and flatten realm roles into a top-level `roles` claim.
+  * Internal Keycloak administrators can also log directly into the Keycloak Admin Console UI (`http://localhost:9090`) to manually create internal or administrative users (such as `ADMINISTATOR` or `TELLER` accounts) and map them to their corresponding realm roles.
+* **Auth BFF (registration-service)**([README](https://github.com/Menelis/appointment_system-auth-BFF/blob/main/REAME.md))
+  * Runs on port 9000 (Swagger UI: http://localhost:9000/swagger-ui.html) and acts as a secure intermediary between external client applications and the central Keycloak identity provider—allowing external bank customers and the frontend to self-register without exposing Keycloak or its administrative APIs to the public internet.
+  * Exposes POST /api/v1/auth/sign-up (requiring X-Correlation-Id), validating payloads and orchestrating a 4-step Keycloak onboarding flow: verifying the CUSTOMER role, creating the user (POST /admin/realms/{realm}/users), retrieving the generated user ID, and mapping the default CUSTOMER realm role so the user can book appointments.
+  * Manages automated service-to-service OAuth2 authentication against Keycloak's token endpoint with thread-safe in-memory token caching and proactive JWT expiration checks.
+  * **Generate Tokens**
+    * After registering a user via `POST /api/v1/auth/sign-up` (or using a pre-seeded account such as `sarah.jenkins@test.appointment.co` / `TestCustomer123`), obtain a JWT access token from Keycloak's OpenID Connect token endpoint to authenticate requests routed through the **API Gateway**.
+      * Generate Token via cURL
+      ```shell
+        curl -X POST "http://localhost:9090/realms/DEV/protocol/openid-connect/token" \
+        -H "Content-Type: application/x-www-form-urlencoded" \
+        -d "client_id=appointment-system-dev" \
+        -d "grant_type=password" \
+        -d "username=john.doe@appointment.local" \
+        -d "password=vK9#mP2$xL7@qR4!"
+      ```
+      * Example Response(``200 OK``)
+      ```json
+      {
+        "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6IC...",
+        "expires_in": 7200,
+        "refresh_expires_in": 7200,
+        "refresh_token": "eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6IC...",
+        "token_type": "Bearer",
+        "not-before-policy": 0,
+        "session_state": "8f2a9c41-4c7d-4e9b-9a12-1c8b3f4e5d6a",
+        "scope": "profile email"
+      }
+      ```
 * **Branch Service** ([README](https://github.com/Menelis/appointment_system-branch-service/blob/main/README.md))
     * Manages branch details and availability. Only admins can create or update branches.
 * **Appointment Service** ([README](https://github.com/Menelis/appointment_system-appointment-service/blob/main/README.md))
@@ -81,7 +111,6 @@ Internal synchronous communication uses [gRPC](https://grpc.io/) over HTTP/2 wit
 
 ### Gateway & Frontend
 * **API Gateway** ([README](https://github.com/Menelis/appointment_system-gateway/blob/main/README.md)) — Single entry point that routes client requests to the appropriate backend microservices.
-* **Frontend UI** ([README](https://github.com/Menelis/appointment_system-ui/blob/main/README.md)) — Web interface allowing customers to register, log in, book appointments, and confirm that a booking has been created successfully. Authenticates against the Auth Service and communicates with backend services via the API Gateway.
 ---
 Before starting all services, these are the global environment variables required to be set instead of setting in each service:
 
@@ -90,6 +119,7 @@ Before starting all services, these are the global environment variables require
 | `SPRING_PROFILES_ACTIVE` | Yes | `default` | Active Spring profile(s) for the auth server. |
 | `SPRING_CLOUD_CONFIG_LABEL` | Yes | `dev` | Git branch/label used by Spring Cloud Config Server to load the configuration. |
 | `VAULT_TOKEN` | Yes | `root-dev-token` | Authentication dev token used to read secrets from HashiCorp Vault. |
+| `VAULT_URI` | Yes | `http://localhost:8200` | Vault Host |
 
 ---
 
@@ -99,10 +129,12 @@ Before starting all services, these are the global environment variables require
     * `SET SPRING_PROFILES_ACTIVE=default`
     * `SET SPRING_CLOUD_CONFIG_LABEL=dev`
     * `SET VAULT_TOKEN=root-dev-token`
+    * `SET VAULT_URI=http://localhost:8200/`
   * Linux
     * `export SPRING_PROFILES_ACTIVE=default`
     * `export SPRING_CLOUD_CONFIG_LABEL=dev`
     * `export VAULT_TOKEN=root-dev-token`
+    * `export VAULT_URI=http://localhost:8200`
 * Services in order(once docker containers are up and healthy)
   * [lib-java-code-format](https://github.com/Menelis/lib-java-code-format)
     * `mvn clean install`
@@ -119,12 +151,5 @@ Before starting all services, these are the global environment variables require
   * [notification-service](https://github.com/Menelis/appointment_system-notification-service)
     * `mvn spring-boot:run`
   * [gateway](https://github.com/Menelis/appointment_system-gateway)
-    * `mvn spring-boot:run`
-  * [ui](https://github.com/Menelis/appointment_system-ui)
-    * `ng serve`
-## Architecture Diagram
-![Appointment System](https://github.com/Menelis/appointment_system-auth-server/blob/main/diagram_v1.png)
-
-## UI Preview
-![Register and schedule an appointment](https://github.com/Menelis/appointment_system-auth-server/blob/main/Appointment%20-%20UI%20user2%20-%20v2.gif)
+    * `mvn spring-boot:run` - **You can access all microservices on the gateway swagger url(http://localhost:9001/swagger-ui/index.htm)**
 

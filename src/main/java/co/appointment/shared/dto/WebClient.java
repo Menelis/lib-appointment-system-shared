@@ -1,10 +1,10 @@
 package co.appointment.shared.dto;
 
-import java.util.Map;
 import lombok.Data;
 
 @Data
 public class WebClient {
     private String baseUrl;
-    private Map<String, String> properties;
+    private int connectTimeOutMillis;
+    private OAuth2ConfigurationProperties oauth2;
 }
