@@ -66,7 +66,7 @@ The system uses a **microservices architecture** with database-per-service isola
 
 * **Keycloak Identity Provider (appointment_idP)**
   * Runs Keycloak 26.8 in Docker (`http://localhost:9090`, admin credentials: `admin` / `password`) and is automatically provisioned on startup by `keycloak-init` (`./keycloak-init/init-keycloak.sh`). **Note: The default admin credentials (`admin` / `password`) are not recommended for production and are strictly intended for local development and testing.**
-  * Configures the `DEV` realm (`Appointment System DEV realm`), OIDC clients (`appointment-system-dev` for backend services, realm roles (`ADMINISTATOR`, `CUSTOMER`, `TELLER`), and a default test user (`testuser` / `password` with the `CUSTOMER` role).
+  * Configures the `DEV` realm (`Appointment System DEV realm`), OIDC clients (`appointment-system-dev` for backend services, realm roles (`ADMINISTATOR`, `CUSTOMER`, `TELLER`), and a default test user (`sarah.jenkins@test.appointment.co` / `TestCustomer123` with the `CUSTOMER` role).
   * Applies custom OIDC protocol mappers so issued JWTs include `appointment-system-dev` in the audience (`aud`) claim and flatten realm roles into a top-level `roles` claim.
   * Internal Keycloak administrators can also log directly into the Keycloak Admin Console UI (`http://localhost:9090`) to manually create internal or administrative users (such as `ADMINISTATOR` or `TELLER` accounts) and map them to their corresponding realm roles.
 * **Auth BFF (registration-service)**([README](https://github.com/Menelis/appointment_system-auth-BFF/blob/main/REAME.md))
