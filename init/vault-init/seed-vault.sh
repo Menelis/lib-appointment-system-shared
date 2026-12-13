@@ -15,7 +15,6 @@ done
 
 echo "Seeding KV secrets into Vault..."
 
-# Shared db password for all services. THIS IS NOT RECOMMENDED BUT FOR DEMO PURPOSES NO NEED TO CREATE A PATH FOR EACH SERVICE ON KV
 vault kv put secret/appointment-system/shared/dev \
  db_password="postgres" \
  appointment_service_user_password="ServiceAdmin123"
