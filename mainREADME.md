@@ -104,10 +104,11 @@ The system uses a **microservices architecture** with database-per-service isola
 * **Notification Service** ([README](https://github.com/Menelis/appointment_system-notification-service))
     * Consumes events from [Apache Kafka](https://kafka.apache.org/) to dispatch transactional emails (account verification, password recovery, appointment creation, confirmations, and cancellations).
 
-### Inter-Service Communication (gRPC)
+### Inter-Service Communication (gRPC and RestClient)
 Internal synchronous communication uses [gRPC](https://grpc.io/) over HTTP/2 with Protocol Buffers for low-latency, strongly typed binary serialization:
 * **gRPC Client:** **Appointment Service** requests customer and branch details before publishing notification events.
-* **gRPC Servers:** **Auth Service** (serves customer details) and **Branch Service** (serves branch details).
+* **gRPC Servers:** **Branch Service** (serves branch details).
+* **RestClient:** **Http call to Keycloak Admin Api** (serves customer details)
 
 ### Gateway & Frontend
 * **API Gateway** ([README](https://github.com/Menelis/appointment_system-gateway/blob/main/README.md)) — Single entry point that routes client requests to the appropriate backend microservices.
