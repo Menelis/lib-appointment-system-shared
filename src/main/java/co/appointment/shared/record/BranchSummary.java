@@ -1,6 +1,9 @@
 package co.appointment.shared.record;
 
+import java.util.UUID;
+
 public record BranchSummary(
+        UUID id,
         String name,
         String addressLine1,
         String addressLine2,

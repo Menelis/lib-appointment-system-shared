@@ -109,7 +109,7 @@ add_realm_roles_mapper() {
 add_realm_roles_mapper "${BACKEND_CLIENT}"
 
 # 4. Create Realm Roles
-for ROLE in ADMINISTATOR CUSTOMER TELLER; do
+for ROLE in ADMINISTRATOR CUSTOMER TELLER; do
   if ! $KCADM get "roles/${ROLE}" -r "${REALM}" >/dev/null 2>&1; then
     echo "Creating realm role '${ROLE}'..."
     $KCADM create roles -r "${REALM}" -s name="${ROLE}"

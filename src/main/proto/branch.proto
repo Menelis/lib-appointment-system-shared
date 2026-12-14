@@ -1,11 +1,14 @@
 syntax = "proto3";
 
+import "google/protobuf/empty.proto";
+
 option java_multiple_files = true;
 option java_package = "co.appointment.grpc";
 option java_outer_classname = "BranchProto";
 
 service BranchService {
   rpc ProcessBranchById(GetBranchByIdRequest) returns (GetBranchResponse) {}
+  rpc processAllBranches(google.protobuf.Empty) returns (GetAllBranchesResponse);
 }
 
 message GetBranchByIdRequest {
@@ -30,4 +33,6 @@ message Address {
   string postal_code = 6;
 }
 
-
+message GetAllBranchesResponse {
+  repeated GetBranchResponse branches = 1;
+}
