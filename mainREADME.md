@@ -98,7 +98,6 @@ The system uses a **microservices architecture** with database-per-service isola
       ]
       ```
     * Note: All users registered through POST /api/v1/auth/sign-up are assigned the CUSTOMER role by default. To grant administrative privileges (such as admin.user@appointment.local), you must manually assign the ADMINISTRATOR realm role to that user in the Keycloak Admin Console (http://localhost:9090), as only users with the ADMINISTRATOR role can confirm or cancel appointments on behalf of a branch.
-      * **Preferred user to be assigned ADMINISTRATOR role is Alex Taylor**
   * **Generate Tokens**
     * After registering a user via `POST /api/v1/auth/sign-up` (or using a pre-seeded account such as `sarah.jenkins@test.appointment.co` / `TestCustomer123`), obtain a JWT access token from Keycloak's OpenID Connect token endpoint to authenticate requests routed through the **API Gateway**.
       * Generate Token via cURL
