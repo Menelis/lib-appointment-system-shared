@@ -73,6 +73,32 @@ The system uses a **microservices architecture** with database-per-service isola
   * Runs on port 9000 (Swagger UI: http://localhost:9000/swagger-ui.html) and acts as a secure intermediary between external client applications and the central Keycloak identity provider—allowing external bank customers and the frontend to self-register without exposing Keycloak or its administrative APIs to the public internet.
   * Exposes POST /api/v1/auth/sign-up (requiring X-Correlation-Id), validating payloads and orchestrating a 4-step Keycloak onboarding flow: verifying the CUSTOMER role, creating the user (POST /admin/realms/{realm}/users), retrieving the generated user ID, and mapping the default CUSTOMER realm role so the user can book appointments.
   * Manages automated service-to-service OAuth2 authentication against Keycloak's token endpoint with thread-safe in-memory token caching and proactive JWT expiration checks.
+  * Test Users & Role Assignment
+    * You can register the following sample test users via POST /api/v1/auth/sign-up:
+      ```json
+        [
+          {
+             "email": "john.doe@appointment.local",
+             "firstName": "John",
+             "lastName": "Doe",
+             "password": "vK9#mP2$xL7@qR4!"
+          },
+          {
+            "email": "jane.smith@appointment.local",
+            "firstName": "Jane",
+            "lastName": "Smith",
+            "password": "T8@wN3$pZ6^cB9*hM2!gF5&k"
+          },
+          {
+            "email": "admin.user@appointment.local",
+            "firstName": "Alex",
+            "lastName": "Taylor",
+            "password": "rP9#kL2$mX7@vN4!wQ8^zB5*tH3&jC6(fD1)gS9_yM4-pW7+nK2=xR8#cV5$bL3!"
+          }
+      ]
+      ```
+    * Note: All users registered through POST /api/v1/auth/sign-up are assigned the CUSTOMER role by default. To grant administrative privileges (such as admin.user@appointment.local), you must manually assign the ADMINISTRATOR realm role to that user in the Keycloak Admin Console (http://localhost:9090), as only users with the ADMINISTRATOR role can confirm or cancel appointments on behalf of a branch.
+      * **Preferred user to be assigned ADMINISTRATOR role is Alex Taylor**
   * **Generate Tokens**
     * After registering a user via `POST /api/v1/auth/sign-up` (or using a pre-seeded account such as `sarah.jenkins@test.appointment.co` / `TestCustomer123`), obtain a JWT access token from Keycloak's OpenID Connect token endpoint to authenticate requests routed through the **API Gateway**.
       * Generate Token via cURL
